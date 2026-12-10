@@ -26,6 +26,7 @@
     <section id="generated-labels">
       <title>Generated labels</title>
       <p>The plug-in sets <codeph>args.gen.task.lbl</codeph> to <codeph>YES</codeph>, so task sections get headings, and it replaces the DITA-OT English labels with Red Hat ones. The labels come from <filepath>resources/strings/strings-en-us.xml</filepath>, which the plug-in registers through the <codeph>dita.xsl.strings</codeph> extension point.</p>
+      <p>Generated task labels, such as Prerequisites and Verification, appear as headings in the page and in search results. The page outline lists topic titles and authored section titles.</p>
       <table frame="all">
         <tgroup cols="3">
           <thead><row><entry>Element</entry><entry>DITA-OT label</entry><entry>Plug-in label</entry></row></thead>

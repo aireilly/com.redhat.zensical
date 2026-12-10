@@ -1,8 +1,8 @@
 """Carry interchange pages into Zensical as Markdown files.
 
 Zensical currently themes only Markdown pages, so each page becomes a .md file:
-YAML front matter, headings as Markdown (for the "On this page" sidebar,
-permalinks and search sections) and everything else as raw HTML.
+YAML front matter, outline headings as Markdown, and other content as raw HTML.
+Generated task labels are HTML headings with IDs for section search.
 
 The page is deliberately flat. Python-Markdown passes top-level raw HTML through
 byte for byte, but md_in_html containers re-parse nested HTML and mis-nest common
@@ -274,7 +274,14 @@ def _heading_id(h, parent):
 
 def _emit(el, parent, out):
     if _is_heading(el):
-        out.append(_heading_markdown(el, parent))
+        if "tasklabel" in theme.classes(el):
+            # Raw HTML headings stay out of Python-Markdown's outline.
+            anchor = _heading_id(el, parent)
+            if anchor:
+                el.set("id", anchor)
+            out.append(serialize(el) + "\n\n")
+        else:
+            out.append(_heading_markdown(el, parent))
     elif el.tag in CONTAINERS and _has_heading(el):
         first = el[0] if len(el) else None
         if el.get("id") and not (first is not None and _is_heading(first) and not first.get("id")

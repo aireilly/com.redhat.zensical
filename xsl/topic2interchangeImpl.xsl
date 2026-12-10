@@ -3,8 +3,8 @@
   Topic -> interchange page (see INTERCHANGE.md).
 
   Runs the stock org.dita.html5 topic transformation and keeps the <article> it
-  produces. Principal output: that article as an XHTML5 fragment, otherwise
-  unchanged apart from data-language / data-line-numbers on codeblocks.
+  produces. The principal output is that article as an XHTML5 fragment, with
+  anchors on generated task labels and code block attributes for highlighting.
   Secondary output: a JSON sidecar with the page metadata next to it.
 
   Nothing here knows about Zensical; publishing adapters read the result.
@@ -16,8 +16,10 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:z="urn:x-dita-interchange"
                 xmlns:dita="http://dita-ot.sourceforge.net"
+                xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot"
+                xmlns:dita2html="http://dita-ot.sourceforge.net/ns/200801/dita2html"
                 xmlns:related-links="http://dita-ot.sourceforge.net/ns/200709/related-links"
-                exclude-result-prefixes="xs z dita related-links">
+                exclude-result-prefixes="xs z dita dita-ot dita2html related-links">
 
   <xsl:import href="plugin:org.dita.html5:xsl/dita2html5.xsl"/>
 
@@ -41,6 +43,20 @@
     <xsl:result-document href="{replace(string(current-output-uri()), '\.[^./]+$', '') || '.json'}" format="z:json">
       <xsl:sequence select="z:page-metadata(., $fragment)"/>
     </xsl:result-document>
+  </xsl:template>
+
+  <!-- Give generated task headings IDs for clients that use the HTML for section search. -->
+  <xsl:template match="*" mode="generate-task-label">
+    <xsl:param name="use-label"/>
+    <xsl:if test="$GENERATE-TASK-LABELS = 'YES'">
+      <div class="tasklabel">
+        <xsl:element name="h{min((6, dita2html:get-heading-level(.) + 1))}">
+          <xsl:attribute name="class" select="'sectiontitle tasklabel'"/>
+          <xsl:attribute name="id" select="dita-ot:generate-stable-id(.) || '__tasklabel'"/>
+          <xsl:value-of select="$use-label"/>
+        </xsl:element>
+      </div>
+    </xsl:if>
   </xsl:template>
 
   <!-- ============ Related links: one list for every link type ============ -->
